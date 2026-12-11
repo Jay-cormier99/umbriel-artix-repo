@@ -1,0 +1,29 @@
+pkgname=xdg-desktop-portal-umbriel
+pkgver=r110.g605ae52ba
+pkgrel=1
+pkgdesc="XDG Desktop Portal backend for Umbriel (Artix dinit build, pinned commit)"
+arch=(x86_64)
+url="https://github.com/noctalia-dev/xdg-desktop-portal-umbriel"
+license=(MIT)
+depends=(cairo fontconfig freetype2 glib2 glibc harfbuzz libdrm libgcc libglvnd libpipewire libstdc++ libxkbcommon mesa pango sdbus-cpp tomlplusplus wayland xdg-desktop-portal pipewire)
+makedepends=(git meson ninja wayland-protocols nlohmann-json stb)
+source=("xdg-desktop-portal-umbriel::git+https://github.com/noctalia-dev/xdg-desktop-portal-umbriel.git#commit=605ae52badf5895c9c7d9fc577fb152f2aed5896")
+sha256sums=(SKIP)
+
+pkgver() {
+  cd "$pkgname"
+  printf "r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=9 HEAD)"
+}
+
+build() {
+  arch-meson "$pkgname" build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir" --no-rebuild
+  rm -rf "$pkgdir/usr/lib/systemd"
+  for f in "$pkgname"/LICENSE*; do
+    [ -f "$f" ] && install -Dm644 "$f" "$pkgdir/usr/share/licenses/$pkgname/${f##*/}"
+  done
+}

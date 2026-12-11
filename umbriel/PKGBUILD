@@ -1,0 +1,31 @@
+pkgname=umbriel
+pkgver=r1917.g211c436f2
+pkgrel=1
+pkgdesc="Wayland compositor with scrolling, dwindle and master layouts (Artix dinit build)"
+arch=(x86_64)
+url="https://github.com/noctalia-dev/umbriel"
+license=(MIT)
+depends=(wlroots0.20 wayland libxkbcommon libinput libei pixman tomlplusplus
+         cairo pango libdrm libdisplay-info libudev lcms2 libxcb xcb-util-wm
+         mesa libglvnd jemalloc glib2 glibc libgcc libstdc++ xorg-xwayland)
+makedepends=(git meson ninja wayland-protocols nlohmann-json)
+source=("umbriel::git+https://github.com/noctalia-dev/umbriel.git#commit=211c436f25cc64b1fd2201e0e9c1118e39f9bb21")
+sha256sums=(SKIP)
+
+pkgver() {
+  cd umbriel
+  printf "r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=9 HEAD)"
+}
+
+build() {
+  arch-meson umbriel build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir" --no-rebuild
+  rm -rf "$pkgdir/usr/lib/systemd"
+  for f in umbriel/LICENSE*; do
+    [ -f "$f" ] && install -Dm644 "$f" "$pkgdir/usr/share/licenses/$pkgname/${f##*/}"
+  done
+}

@@ -1,0 +1,29 @@
+pkgname=luciole
+pkgver=r712.gfec4265c3
+pkgrel=1
+pkgdesc="Native Wayland file manager (Artix dinit build, pinned commit)"
+arch=(x86_64)
+url="https://github.com/noctalia-dev/luciole"
+license=(MIT)
+depends=(acl cairo curl fontconfig freetype2 gdk-pixbuf2 glib2 glibc harfbuzz libarchive libgcc libglvnd libpng librsvg libstdc++ libxkbcommon libxml2 pango tomlplusplus wayland xz xdg-desktop-portal)
+makedepends=(git meson ninja wayland-protocols nlohmann-json stb)
+source=("luciole::git+https://github.com/noctalia-dev/luciole.git#commit=fec4265c3a3fc55834972b47eed1b527b6afa2c6")
+sha256sums=(SKIP)
+
+pkgver() {
+  cd "$pkgname"
+  printf "r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=9 HEAD)"
+}
+
+build() {
+  arch-meson "$pkgname" build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir" --no-rebuild
+  rm -rf "$pkgdir/usr/lib/systemd"
+  for f in "$pkgname"/LICENSE*; do
+    [ -f "$f" ] && install -Dm644 "$f" "$pkgdir/usr/share/licenses/$pkgname/${f##*/}"
+  done
+}

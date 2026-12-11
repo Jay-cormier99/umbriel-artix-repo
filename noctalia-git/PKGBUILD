@@ -1,0 +1,35 @@
+pkgname=noctalia-git
+_name=noctalia
+pkgver=r6593.g3de8094d7
+pkgrel=1
+pkgdesc="Noctalia Wayland desktop shell (Artix dinit build, pinned commit)"
+arch=(x86_64)
+url="https://github.com/noctalia-dev/noctalia"
+license=(MIT)
+depends=(bash cairo curl fontconfig freetype2 git glib2 glibc harfbuzz hicolor-icon-theme
+         jemalloc libgcc libglvnd libical libjxl libpipewire libqalculate librsvg libsecret
+         libsndfile libsodium libstdc++ libwebp libwireplumber libxkbcommon libxml2 md4c
+         pam polkit pango sdbus-cpp tomlplusplus wayland)
+makedepends=(git meson ninja wayland-protocols nlohmann-json stb)
+provides=(noctalia)
+conflicts=(noctalia)
+source=("$_name::git+https://github.com/noctalia-dev/noctalia.git#commit=3de8094d7c4f661f37e621e64280766887f91d39")
+sha256sums=(SKIP)
+
+pkgver() {
+  cd "$_name"
+  printf "r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=9 HEAD)"
+}
+
+build() {
+  arch-meson "$_name" build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir" --no-rebuild
+  rm -rf "$pkgdir/usr/lib/systemd"
+  for f in "$_name"/LICENSE*; do
+    [ -f "$f" ] && install -Dm644 "$f" "$pkgdir/usr/share/licenses/$pkgname/${f##*/}"
+  done
+}
