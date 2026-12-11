@@ -1,0 +1,8 @@
+*/src/
+*/pkg/
+umbriel/umbriel/
+noctalia-git/noctalia/
+xdg-desktop-portal-umbriel/xdg-desktop-portal-umbriel/
+luciole/luciole/
+*.pkg.tar.zst
+*.log
