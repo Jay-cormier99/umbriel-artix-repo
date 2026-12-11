@@ -1,0 +1,29 @@
+pkgname=noctalia-greeter
+pkgver=r339.gae4db8dbc
+pkgrel=1
+pkgdesc="greetd greeter coupled with Noctalia (Artix dinit build, pinned commit)"
+arch=(x86_64)
+url="https://github.com/noctalia-dev/noctalia-greeter"
+license=(MIT)
+depends=(cairo fontconfig freetype2 glib2 glibc libgcc libglvnd libinput libjxl librsvg libstdc++ libwebp libxkbcommon libxml2 pango tomlplusplus wayland wlroots0.20 greetd)
+makedepends=(git meson ninja wayland-protocols nlohmann-json stb)
+source=("noctalia-greeter::git+https://github.com/noctalia-dev/noctalia-greeter.git#commit=ae4db8dbcc10662e5f63900b781e77905d3f5e61")
+sha256sums=(SKIP)
+
+pkgver() {
+  cd "$pkgname"
+  printf "r%s.g%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short=9 HEAD)"
+}
+
+build() {
+  arch-meson "$pkgname" build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir" --no-rebuild
+  rm -rf "$pkgdir/usr/lib/systemd"
+  for f in "$pkgname"/LICENSE*; do
+    [ -f "$f" ] && install -Dm644 "$f" "$pkgdir/usr/share/licenses/$pkgname/${f##*/}"
+  done
+}
