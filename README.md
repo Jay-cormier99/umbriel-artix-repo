@@ -6,6 +6,7 @@ Tested on a stock, fully updated Artix dinit + KDE Plasma install (2026-12-10). 
 
 ## Replay
 
+    sudo pacman -S --needed git
     git clone https://github.com/Jay-cormier99/umbriel-artix-repo ~/umbriel-artix-repo
     cd ~/umbriel-artix-repo
     ./prerequisites.sh
